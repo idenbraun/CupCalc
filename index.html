@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Счетчик кружек кофе ☕</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-gradient: radial-gradient(circle at 50% 40%, #121212 0%, #050505 100%);
+            --text: #e0e0e0;
+            --text-secondary: #5a5a5a;
+            --text-muted: #4a4a4a;
+            --text-dim: #6a6a6a;
+            --panel-bg: rgba(12, 12, 12, 0.8);
+            --panel-border: #262626;
+            --btn-bg: rgba(20, 20, 20, 0.6);
+            --btn-border: #3a3a3a;
+            --btn-text: #cccccc;
+            --btn-hover-bg: #ffffff;
+            --btn-hover-text: #000;
+            --btn-hover-border: #fff;
+            --accent-coffee: #c4a47c;
+            --accent-coffee-dim: #8b7355;
+            --accent-coffee-glow: rgba(196, 164, 124, 0.3);
+            --accent-coffee-bg: rgba(196, 164, 124, 0.08);
+            --accent-coffee-bg-hover: rgba(196, 164, 124, 0.15);
+            --accent-water: #7cb4c4;
+            --accent-water-dim: #5a8a9a;
+            --accent-water-glow: rgba(124, 180, 196, 0.3);
+            --accent-water-bg: rgba(124, 180, 196, 0.08);
+            --accent-water-bg-hover: rgba(124, 180, 196, 0.15);
+            --bar-empty: #181818;
+            --bar-empty-border: #2a2a2a;
+            --chart-grid: #1a1a1a;
+            --chart-grid-strong: #262626;
+            --tooltip-bg: #1a1a1a;
+            --tooltip-text: #d4d4d4;
+            --tooltip-border: #333;
+            --footer-text: #3a3a3a;
+            --footer-link: #6a6a6a;
+            --footer-link-hover: #c0c0c0;
+            --footer-border: #181818;
+            --number-color: #d4d4d4;
+            --label-color: #6a6a6a;
+            --yaxis-label: #4a4a4a;
+            --month-label: #5a5a5a;
+            --modal-bg: rgba(10,10,10,0.95);
+            --modal-border: #2a2a2a;
+            --input-bg: #141414;
+            --input-border: #2c2c2c;
+            --input-text: #eaeaea;
+            --notification-bg: #1a1a1a;
+            --notification-text: #c0c0c0;
+            --stat-number-color: #b0b0b0;
+            --stat-label-color: #5a5a5a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            font-family: 'Inter', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            padding-bottom: 0;
+            color: var(--text);
+            letter-spacing: -0.01em;
+            background: var(--bg-gradient);
+            position: relative;
+        }
+
+        .transfer-btn {
+            position: fixed;
+            top: 1.2rem;
+            right: 1.2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            color: var(--text-dim);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            padding: 0;
+            line-height: 1;
+            font-family: 'Inter', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+        }
+
+        .transfer-btn:hover {
+            color: #fff;
+            border-color: #555;
+            background: rgba(30, 30, 30, 0.8);
+            transform: scale(1.05);
+        }
+
+        .page-content {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+            width: 100%;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--panel-border);
+            border-radius: 2.5rem;
+            padding: 2.5rem 2rem 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .drink-cards {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .drink-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 1.8rem 1rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            border: 1px solid transparent;
+        }
+
+        .drink-card.coffee-card {
+            background: var(--accent-coffee-bg);
+            border-color: rgba(196, 164, 124, 0.15);
+        }
+
+        .drink-card.water-card {
+            background: var(--accent-water-bg);
+            border-color: rgba(124, 180, 196, 0.15);
+        }
+
+        .drink-card.coffee-card:hover {
+            background: var(--accent-coffee-bg-hover);
+            border-color: rgba(196, 164, 124, 0.35);
+            box-shadow: 0 0 25px var(--accent-coffee-glow);
+            transform: translateY(-2px);
+        }
+
+        .drink-card.water-card:hover {
+            background: var(--accent-water-bg-hover);
+            border-color: rgba(124, 180, 196, 0.35);
+            box-shadow: 0 0 25px var(--accent-water-glow);
+            transform: translateY(-2px);
+        }
+
+        .drink-card:active {
+            transform: scale(0.96);
+        }
+
+        .drink-card.bump {
+            transform: scale(1.05);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            line-height: 1;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 350;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+            font-family: 'Inter', 'SF Mono', 'JetBrains Mono', monospace;
+            pointer-events: none;
+        }
+
+        .coffee-card .card-value {
+            color: var(--accent-coffee);
+        }
+
+        .water-card .card-value {
+            color: var(--accent-water);
+        }
+
+        .card-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--label-color);
+            font-weight: 400;
+            pointer-events: none;
+        }
+
+        .card-unit {
+            font-size: 0.5rem;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .card-minus {
+            position: absolute;
+            top: 0.6rem;
+            right: 0.8rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .drink-card:hover .card-minus,
+        .card-minus.has-value {
+            opacity: 1;
+        }
+
+        .coffee-card .card-minus {
+            border-color: rgba(196, 164, 124, 0.2);
+        }
+
+        .water-card .card-minus {
+            border-color: rgba(124, 180, 196, 0.2);
+        }
+
+        .card-minus:hover {
+            color: #fff;
+        }
+
+        .coffee-card .card-minus:hover {
+            background: rgba(196, 164, 124, 0.2);
+            border-color: rgba(196, 164, 124, 0.5);
+        }
+
+        .water-card .card-minus:hover {
+            background: rgba(124, 180, 196, 0.2);
+            border-color: rgba(124, 180, 196, 0.5);
+        }
+
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            width: 100%;
+            padding: 0.5rem 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+            gap: 0.2rem;
+        }
+
+        .stat-values {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 1.3rem;
+            font-weight: 350;
+            letter-spacing: -0.02em;
+            color: var(--stat-number-color);
+            line-height: 1.1;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-number.small {
+            font-size: 0.85rem;
+        }
+
+        .stat-dot {
+            font-size: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .stat-coffee {
+            color: var(--accent-coffee);
+        }
+
+        .stat-water {
+            color: var(--accent-water);
+        }
+
+        .stat-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--stat-label-color);
+        }
+
+        .chart-section {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+            padding: 0 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .chart-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--label-color);
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.55rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .legend-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 2px;
+        }
+
+        .legend-dot.coffee {
+            background: var(--accent-coffee);
+        }
+
+        .legend-dot.water {
+            background: var(--accent-water);
+        }
+
+        .period-btns {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .period-btn {
+            background: transparent;
+            border: 1px solid var(--btn-border);
+            color: var(--text-dim);
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.05em;
+        }
+
+        .period-btn.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        .period-btn:hover:not(.active) {
+            border-color: #555;
+            color: #aaa;
+        }
+
+        .month-range {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--month-label);
+            text-transform: uppercase;
+        }
+
+        .chart-outer {
+            position: relative;
+            width: 100%;
+            padding-left: 32px;
+            padding-bottom: 26px;
+        }
+
+        .y-axis {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0 4px 0 0;
+            pointer-events: none;
+        }
+
+        .y-tick {
+            font-size: 0.5rem;
+            color: var(--yaxis-label);
+            text-align: right;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .chart-area {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: visible;
+        }
+
+        .grid-lines {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px solid var(--chart-grid);
+        }
+
+        .grid-line.strong {
+            border-top: 1px solid var(--chart-grid-strong);
+        }
+
+        .bars-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 0 2px;
+            gap: 3px;
+        }
+
+        .day-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            max-width: 45px;
+            position: relative;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .bar-pair {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+            width: 100%;
+            height: 100%;
+            max-width: 32px;
+        }
+
+        .bar {
+            width: 45%;
+            max-width: 14px;
+            border-radius: 3px 3px 0 0;
+            transition: height 0.4s ease, opacity 0.3s ease, box-shadow 0.3s ease;
+            min-height: 0;
+            opacity: 0.7;
+        }
+
+        .bar.coffee-bar {
+            background: linear-gradient(180deg, var(--accent-coffee) 0%, var(--accent-coffee-dim) 100%);
+        }
+
+        .bar.water-bar {
+            background: linear-gradient(180deg, var(--accent-water) 0%, var(--accent-water-dim) 100%);
+        }
+
+        .bar.empty {
+            background: var(--bar-empty) !important;
+            border: 1px solid var(--bar-empty-border);
+            min-height: 2px;
+            opacity: 0.4;
+        }
+
+        .day-column:hover .bar {
+            opacity: 1;
+        }
+
+        .day-column:hover .coffee-bar:not(.empty) {
+            box-shadow: 0 0 15px var(--accent-coffee-glow);
+        }
+
+        .day-column:hover .water-bar:not(.empty) {
+            box-shadow: 0 0 15px var(--accent-water-glow);
+        }
+
+        .day-column:hover .empty {
+            opacity: 0.6;
+            background: #222 !important;
+            border-color: #444;
+            box-shadow: none;
+        }
+
+        .x-axis {
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 2px;
+            gap: 3px;
+        }
+
+        .x-label {
+            flex: 1;
+            text-align: center;
+            font-size: 0.5rem;
+            color: var(--label-color);
+            letter-spacing: 0.05em;
+            max-width: 45px;
+            transition: color 0.2s;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        .x-label.today {
+            color: #fff;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .x-label.today::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .day-column.today .bar {
+            opacity: 1 !important;
+        }
+
+        .day-column.today .coffee-bar:not(.empty) {
+            box-shadow: 0 0 15px var(--accent-coffee-glow);
+        }
+
+        .day-column.today .water-bar:not(.empty) {
+            box-shadow: 0 0 15px var(--accent-water-glow);
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--tooltip-bg);
+            color: var(--tooltip-text);
+            padding: 0.5rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.65rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            border: 1px solid var(--tooltip-border);
+            letter-spacing: 0.05em;
+            z-index: 10;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .day-column:hover .tooltip {
+            opacity: 1;
+        }
+
+        .chart-no-data {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            z-index: 5;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--modal-bg);
+            border: 1px solid var(--modal-border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 420px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--label-color);
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 0.3rem;
+            background: #141414;
+            border-radius: 2rem;
+            padding: 0.25rem;
+        }
+
+        .modal-tab {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border-radius: 1.8rem;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-tab.active {
+            background: #fff;
+            color: #000;
+        }
+
+        .modal-tab:hover:not(.active) {
+            color: #aaa;
+        }
+
+        .sync-code {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: #fff;
+            font-family: 'SF Mono', 'JetBrains Mono', monospace;
+            padding: 0.8rem;
+            background: var(--input-bg);
+            border-radius: 1rem;
+            border: 1px solid var(--input-border);
+            user-select: all;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sync-code:hover {
+            border-color: #555;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .qr-container canvas,
+        .qr-container img {
+            border-radius: 1rem;
+            background: #fff;
+            padding: 0.8rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .sync-input {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--input-text);
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+            font-family: 'SF Mono', 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 0.2em;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .sync-input:focus {
+            border-color: #555;
+        }
+
+        .sync-input::placeholder {
+            color: #444;
+            letter-spacing: 0.1em;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: 1px solid var(--btn-border);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.7rem;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            letter-spacing: 0.1em;
+            transition: all 0.2s;
+        }
+
+        .btn-close:hover {
+            border-color: #555;
+            color: #aaa;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--notification-bg);
+            color: var(--notification-text);
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            z-index: 100;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            flex-shrink: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.7rem;
+            color: var(--footer-text);
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            padding: 1.8rem 1rem 1.2rem;
+            background: transparent;
+            border-top: 1px solid var(--footer-border);
+            margin-top: auto;
+            transition: color 0.5s ease, border-color 0.5s ease;
+        }
+
+        .footer .links {
+            display: flex;
+            gap: 2.2rem;
+            flex-wrap: nowrap;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .footer a {
+            color: var(--footer-link);
+            text-decoration: none;
+            transition: color 0.25s;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .footer a:hover {
+            color: var(--footer-link-hover);
+            border-bottom-color: #444;
+        }
+
+        .footer .year {
+            color: var(--footer-text);
+            margin-top: 0.1rem;
+            transition: color 0.5s ease;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 0.8rem;
+                padding-bottom: 0;
+            }
+            .transfer-btn {
+                top: 0.8rem;
+                right: 0.8rem;
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .main-panel {
+                padding: 2rem 1rem 2.5rem;
+                border-radius: 2rem;
+            }
+            .drink-cards {
+                gap: 0.6rem;
+            }
+            .drink-card {
+                padding: 1.4rem 0.6rem 1.2rem;
+                border-radius: 1.5rem;
+            }
+            .card-icon {
+                font-size: 2rem;
+            }
+            .card-value {
+                font-size: 2rem;
+            }
+            .stats-row {
+                gap: 1.2rem;
+            }
+            .chart-area {
+                height: 180px;
+            }
+            .chart-outer {
+                padding-left: 26px;
+            }
+            .modal {
+                padding: 1.5rem;
+            }
+            .sync-code {
+                font-size: 1.3rem;
+            }
+            .footer .links {
+                gap: 1.2rem;
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="transfer-btn" id="btnTransfer" title="Перенос данных">⇄</button>
+
+    <div class="page-content">
+        <div class="container">
+            <div class="main-panel">
+                <div class="drink-cards">
+                    <div class="drink-card coffee-card" id="coffeeCard">
+                        <button class="card-minus" id="coffeeMinus" title="Убрать кружку">−</button>
+                        <div class="card-icon">☕</div>
+                        <div class="card-value coffee" id="todayCoffee">0</div>
+                        <div class="card-label">кофе сегодня</div>
+                        <div class="card-unit">кружек</div>
+                    </div>
+
+                    <div class="drink-card water-card" id="waterCard">
+                        <button class="card-minus" id="waterMinus" title="Убрать стакан">−</button>
+                        <div class="card-icon">💧</div>
+                        <div class="card-value water" id="todayWater">0</div>
+                        <div class="card-label">воды сегодня</div>
+                        <div class="card-unit">стаканов</div>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-values">
+                            <span class="stat-number stat-coffee" id="totalCoffee">0</span>
+                            <span class="stat-dot">·</span>
+                            <span class="stat-number stat-water" id="totalWater">0</span>
+                        </div>
+                        <div class="stat-label">всего</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="daysWithDrinks">0</div>
+                        <div class="stat-label">дней</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-values">
+                            <span class="stat-number small stat-coffee" id="avgCoffee">0</span>
+                            <span class="stat-dot">·</span>
+                            <span class="stat-number small stat-water" id="avgWater">0</span>
+                        </div>
+                        <div class="stat-label">среднее</div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <div class="chart-header">
+                        <div class="chart-title">История</div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot coffee"></span> кофе</span>
+                            <span class="legend-item"><span class="legend-dot water"></span> вода</span>
+                        </div>
+                        <div class="period-btns">
+                            <button class="period-btn active" data-period="7">7д</button>
+                            <button class="period-btn" data-period="14">14д</button>
+                            <button class="period-btn" data-period="30">30д</button>
+                        </div>
+                    </div>
+                    <div class="month-range" id="monthRange"></div>
+                    <div class="chart-outer">
+                        <div class="y-axis" id="yAxis"></div>
+                        <div class="chart-area" id="chartArea">
+                            <div class="chart-no-data" id="noDataMsg">нет данных</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="syncModal">
+        <div class="modal">
+            <div class="modal-title">Перенос данных</div>
+
+            <div class="modal-tabs" id="modalTabs">
+                <button class="modal-tab active" data-tab="export">Экспорт</button>
+                <button class="modal-tab" data-tab="import">Импорт</button>
+            </div>
+
+            <div id="exportPanel">
+                <div style="font-size:0.6rem;color:var(--label-color);letter-spacing:0.2em;margin-bottom:0.5rem;">
+                    КОД ДЛЯ ПЕРЕНОСА
+                </div>
+                <div class="sync-code" id="syncCode" title="Нажмите, чтобы скопировать">––––––––</div>
+
+                <div style="margin-top:1rem;">
+                    <div style="font-size:0.6rem;color:var(--label-color);letter-spacing:0.2em;margin-bottom:0.5rem;">
+                        ИЛИ ОТСКАНИРУЙТЕ QR
+                    </div>
+                    <div class="qr-container" id="qrContainer"></div>
+                </div>
+            </div>
+
+            <div id="importPanel" style="display:none;">
+                <div style="font-size:0.6rem;color:var(--label-color);letter-spacing:0.2em;margin-bottom:0.5rem;">
+                    ВВЕДИТЕ КОД
+                </div>
+                <div class="input-group">
+                    <input type="text" class="sync-input" id="importCode" placeholder="XXXX-XXXX" maxlength="200" autocomplete="off">
+                    <button class="btn-close" id="btnImport" style="background:#fff;color:#000;border-color:#fff;">Загрузить данные</button>
+                </div>
+            </div>
+
+            <button class="btn-close" id="btnCloseModal">закрыть</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="footer">
+        <div class="links">
+            <a href="https://github.com/idenbraun" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://t.me/idendie" target="_blank" rel="noopener">t.me/idendie</a>
+            <a href="mailto:idenbraun@yandex.ru">idenbraun@yandex.ru</a>
+        </div>
+        <div class="year">© 2026</div>
+    </div>
+
+    <script>
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                if (i === 4) code += '-';
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return code;
+        }
+
+        function encodeData(data) {
+            try {
+                const json = JSON.stringify(data);
+                return btoa(unescape(encodeURIComponent(json)));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function decodeData(base64) {
+            try {
+                const json = decodeURIComponent(escape(atob(base64)));
+                return JSON.parse(json);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        class DrinkTracker {
+            constructor() {
+                this.storageKey = 'drinkTrackerData_v3';
+                this.data = this.loadData();
+                this.currentPeriod = 7;
+                this.syncCode = this.loadSyncCode();
+            }
+
+            loadData() {
+                const savedData = localStorage.getItem(this.storageKey);
+                if (savedData) {
+                    try {
+                        const parsed = JSON.parse(savedData);
+                        return {
+                            totalCoffee: parsed.totalCoffee || 0,
+                            totalWater: parsed.totalWater || 0,
+                            dailyHistory: parsed.dailyHistory || {},
+                            daysWithDrinks: parsed.daysWithDrinks || 0
+                        };
+                    } catch (e) {
+                        console.warn('Ошибка загрузки данных');
+                    }
+                }
+                return {
+                    totalCoffee: 0,
+                    totalWater: 0,
+                    dailyHistory: {},
+                    daysWithDrinks: 0
+                };
+            }
+
+            saveData() {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.data));
+            }
+
+            loadSyncCode() {
+                let code = localStorage.getItem('drinkSyncCode');
+                if (!code) {
+                    code = generateCode();
+                    localStorage.setItem('drinkSyncCode', code);
+                }
+                return code;
+            }
+
+            getSyncCode() {
+                return this.syncCode;
+            }
+
+            exportDataString() {
+                const payload = {
+                    code: this.syncCode,
+                    data: this.data,
+                    version: 3
+                };
+                return encodeData(payload);
+            }
+
+            importDataString(encoded) {
+                const payload = decodeData(encoded);
+                if (!payload || !payload.data) {
+                    throw new Error('Неверный формат данных');
+                }
+
+                const d = payload.data;
+                if (typeof d.totalCoffee !== 'number' ||
+                    typeof d.totalWater !== 'number' ||
+                    typeof d.dailyHistory !== 'object') {
+                    throw new Error('Данные повреждены');
+                }
+
+                for (const date in d.dailyHistory) {
+                    if (!this.data.dailyHistory[date]) {
+                        this.data.dailyHistory[date] = { coffee: 0, water: 0 };
+                    }
+                    this.data.dailyHistory[date].coffee = Math.max(
+                        this.data.dailyHistory[date].coffee || 0,
+                        d.dailyHistory[date].coffee || 0
+                    );
+                    this.data.dailyHistory[date].water = Math.max(
+                        this.data.dailyHistory[date].water || 0,
+                        d.dailyHistory[date].water || 0
+                    );
+                }
+
+                this.recalculateTotals();
+                this.saveData();
+                this.updateUI();
+            }
+
+            recalculateTotals() {
+                this.data.totalCoffee = 0;
+                this.data.totalWater = 0;
+                this.data.daysWithDrinks = 0;
+
+                for (const date in this.data.dailyHistory) {
+                    const day = this.data.dailyHistory[date];
+                    this.data.totalCoffee += day.coffee || 0;
+                    this.data.totalWater += day.water || 0;
+                    if ((day.coffee || 0) > 0 || (day.water || 0) > 0) {
+                        this.data.daysWithDrinks++;
+                    }
+                }
+            }
+
+            getToday() {
+                return new Date().toISOString().split('T')[0];
+            }
+
+            addDrink(drink) {
+                const today = this.getToday();
+
+                if (!this.data.dailyHistory[today]) {
+                    this.data.dailyHistory[today] = { coffee: 0, water: 0 };
+                }
+
+                const wasEmpty = this.data.dailyHistory[today].coffee === 0 &&
+                    this.data.dailyHistory[today].water === 0;
+
+                if (drink === 'coffee') {
+                    this.data.dailyHistory[today].coffee++;
+                    this.data.totalCoffee++;
+                } else {
+                    this.data.dailyHistory[today].water++;
+                    this.data.totalWater++;
+                }
+
+                if (wasEmpty) {
+                    this.data.daysWithDrinks++;
+                }
+
+                this.saveData();
+                this.updateUI();
+                this.bumpCard(drink);
+            }
+
+            removeDrink(drink) {
+                const today = this.getToday();
+                if (!this.data.dailyHistory[today]) return;
+
+                const day = this.data.dailyHistory[today];
+
+                if (drink === 'coffee' && day.coffee > 0) {
+                    day.coffee--;
+                    this.data.totalCoffee = Math.max(0, this.data.totalCoffee - 1);
+                } else if (drink === 'water' && day.water > 0) {
+                    day.water--;
+                    this.data.totalWater = Math.max(0, this.data.totalWater - 1);
+                } else {
+                    return;
+                }
+
+                if (day.coffee === 0 && day.water === 0) {
+                    delete this.data.dailyHistory[today];
+                    this.data.daysWithDrinks = Math.max(0, this.data.daysWithDrinks - 1);
+                }
+
+                this.saveData();
+                this.updateUI();
+            }
+
+            getTodayDrinks(drink) {
+                const today = this.getToday();
+                if (!this.data.dailyHistory[today]) return 0;
+                return this.data.dailyHistory[today][drink] || 0;
+            }
+
+            getHistory(days) {
+                const history = [];
+                const today = new Date();
+
+                for (let i = days - 1; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const dayData = this.data.dailyHistory[dateStr] || { coffee: 0, water: 0 };
+
+                    history.push({
+                        date: dateStr,
+                        coffee: dayData.coffee,
+                        water: dayData.water,
+                        dayNum: date.getDate(),
+                        monthName: date.toLocaleDateString('ru-RU', { month: 'long' }),
+                        monthShort: date.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', ''),
+                        isToday: dateStr === this.getToday()
+                    });
+                }
+
+                return history;
+            }
+
+            getAverage(drink) {
+                const totalDays = Object.keys(this.data.dailyHistory).length;
+                if (totalDays === 0) return '0';
+                const total = drink === 'coffee' ? this.data.totalCoffee : this.data.totalWater;
+                return (total / totalDays).toFixed(1);
+            }
+
+            bumpCard(drink) {
+                const card = document.getElementById(drink === 'coffee' ? 'coffeeCard' : 'waterCard');
+                card.classList.remove('bump');
+                void card.offsetWidth;
+                card.classList.add('bump');
+                setTimeout(() => card.classList.remove('bump'), 250);
+            }
+
+            updateMonthRange(history) {
+                const monthRange = document.getElementById('monthRange');
+                if (history.length === 0) {
+                    monthRange.innerHTML = '';
+                    return;
+                }
+
+                const firstMonth = history[0].monthName;
+                const lastMonth = history[history.length - 1].monthName;
+
+                if (firstMonth === lastMonth) {
+                    monthRange.innerHTML = `<span style="color:var(--text-dim);">${firstMonth}</span>`;
+                } else {
+                    monthRange.innerHTML = `
+                        <span style="color:var(--text-dim);">${history[0].monthShort}</span>
+                        <span style="color:var(--text-muted);margin:0 0.3rem;">→</span>
+                        <span style="color:var(--text-dim);">${history[history.length - 1].monthShort}</span>
+                    `;
+                }
+            }
+
+            updateChart(period) {
+                this.currentPeriod = period;
+                const history = this.getHistory(period);
+                const chartArea = document.getElementById('chartArea');
+                const yAxis = document.getElementById('yAxis');
+
+                this.updateMonthRange(history);
+
+                const hasData = history.some(item => item.coffee > 0 || item.water > 0);
+
+                chartArea.innerHTML = '';
+
+                if (!hasData) {
+                    chartArea.innerHTML = '<div class="chart-no-data">нет данных</div>';
+                    yAxis.innerHTML = '';
+                    return;
+                }
+
+                const allValues = history.flatMap(item => [item.coffee, item.water]);
+                const maxVal = Math.max(...allValues, 1);
+                const yMax = Math.ceil(maxVal * 1.3);
+
+                const maxSteps = 5;
+                let stepSize = Math.max(1, Math.ceil(yMax / maxSteps));
+
+                const yTicks = [];
+                let current = 0;
+                while (current <= yMax) {
+                    yTicks.push(current);
+                    current += stepSize;
+                }
+
+                if (yTicks[yTicks.length - 1] < yMax) {
+                    yTicks.push(yMax);
+                }
+
+                let finalTicks = [...new Set(yTicks)];
+
+                if (finalTicks.length < 3) {
+                    finalTicks = [0, 1, 2, 3, 4, 5].filter(v => v <= Math.max(5, yMax));
+                }
+
+                const effectiveMax = finalTicks[finalTicks.length - 1];
+
+                yAxis.innerHTML = [...finalTicks]
+                    .reverse()
+                    .map(v => `<div class="y-tick">${v}</div>`)
+                    .join('');
+
+                const gridLines = document.createElement('div');
+                gridLines.className = 'grid-lines';
+
+                finalTicks.forEach(tick => {
+                    const line = document.createElement('div');
+                    line.className = 'grid-line' + (tick === 0 ? ' strong' : '');
+                    const position = effectiveMax > 0 ? (tick / effectiveMax) * 100 : 0;
+                    line.style.bottom = position + '%';
+                    gridLines.appendChild(line);
+                });
+
+                chartArea.appendChild(gridLines);
+
+                const barsLayer = document.createElement('div');
+                barsLayer.className = 'bars-layer';
+
+                history.forEach(item => {
+                    const coffeeH = effectiveMax > 0 ? (item.coffee / effectiveMax) * 100 : 0;
+                    const waterH = effectiveMax > 0 ? (item.water / effectiveMax) * 100 : 0;
+                    const coffeeEmpty = item.coffee === 0;
+                    const waterEmpty = item.water === 0;
+
+                    const column = document.createElement('div');
+                    column.className = 'day-column' + (item.isToday ? ' today' : '');
+
+                    const pair = document.createElement('div');
+                    pair.className = 'bar-pair';
+
+                    const coffeeBar = document.createElement('div');
+                    coffeeBar.className = 'bar coffee-bar' + (coffeeEmpty ? ' empty' : '');
+                    coffeeBar.style.height = coffeeEmpty ? '2px' : coffeeH + '%';
+
+                    const waterBar = document.createElement('div');
+                    waterBar.className = 'bar water-bar' + (waterEmpty ? ' empty' : '');
+                    waterBar.style.height = waterEmpty ? '2px' : waterH + '%';
+
+                    pair.appendChild(coffeeBar);
+                    pair.appendChild(waterBar);
+
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip';
+                    tooltip.innerHTML = `
+                        ${item.dayNum} ${item.monthShort}<br>
+                        ☕ кофе: ${item.coffee} круж.<br>
+                        💧 вода: ${item.water} ст.
+                    `;
+
+                    column.appendChild(pair);
+                    column.appendChild(tooltip);
+                    barsLayer.appendChild(column);
+                });
+
+                chartArea.appendChild(barsLayer);
+
+                const xAxis = document.createElement('div');
+                xAxis.className = 'x-axis';
+
+                history.forEach(item => {
+                    const label = document.createElement('div');
+                    label.className = 'x-label' + (item.isToday ? ' today' : '');
+                    label.textContent = item.dayNum;
+                    xAxis.appendChild(label);
+                });
+
+                chartArea.appendChild(xAxis);
+
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    btn.classList.toggle('active', parseInt(btn.dataset.period) === period);
+                });
+            }
+
+            updateUI() {
+                const todayCoffee = this.getTodayDrinks('coffee');
+                const todayWater = this.getTodayDrinks('water');
+
+                document.getElementById('todayCoffee').textContent = todayCoffee;
+                document.getElementById('todayWater').textContent = todayWater;
+                document.getElementById('totalCoffee').textContent = this.data.totalCoffee;
+                document.getElementById('totalWater').textContent = this.data.totalWater;
+                document.getElementById('daysWithDrinks').textContent = this.data.daysWithDrinks;
+                document.getElementById('avgCoffee').textContent = this.getAverage('coffee');
+                document.getElementById('avgWater').textContent = this.getAverage('water');
+
+                const coffeeMinus = document.getElementById('coffeeMinus');
+                const waterMinus = document.getElementById('waterMinus');
+
+                if (todayCoffee > 0) {
+                    coffeeMinus.classList.add('has-value');
+                } else {
+                    coffeeMinus.classList.remove('has-value');
+                }
+
+                if (todayWater > 0) {
+                    waterMinus.classList.add('has-value');
+                } else {
+                    waterMinus.classList.remove('has-value');
+                }
+
+                this.updateChart(this.currentPeriod);
+            }
+        }
+
+        const tracker = new DrinkTracker();
+
+        document.getElementById('coffeeCard').addEventListener('click', (e) => {
+            if (e.target.id === 'coffeeMinus') return;
+            tracker.addDrink('coffee');
+        });
+
+        document.getElementById('waterCard').addEventListener('click', (e) => {
+            if (e.target.id === 'waterMinus') return;
+            tracker.addDrink('water');
+        });
+
+        document.getElementById('coffeeMinus').addEventListener('click', (e) => {
+            e.stopPropagation();
+            tracker.removeDrink('coffee');
+        });
+
+        document.getElementById('waterMinus').addEventListener('click', (e) => {
+            e.stopPropagation();
+            tracker.removeDrink('water');
+        });
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                tracker.updateChart(parseInt(btn.dataset.period));
+            });
+        });
+
+        const syncModal = document.getElementById('syncModal');
+        const btnTransfer = document.getElementById('btnTransfer');
+        const btnCloseModal = document.getElementById('btnCloseModal');
+        const modalTabs = document.getElementById('modalTabs');
+        const exportPanel = document.getElementById('exportPanel');
+        const importPanel = document.getElementById('importPanel');
+        const syncCodeEl = document.getElementById('syncCode');
+        const qrContainer = document.getElementById('qrContainer');
+        const importCodeInput = document.getElementById('importCode');
+        const btnImport = document.getElementById('btnImport');
+
+        let qrCodeInstance = null;
+
+        btnTransfer.addEventListener('click', () => {
+            syncModal.classList.add('open');
+            updateExportPanel();
+            switchTab('export');
+        });
+
+        btnCloseModal.addEventListener('click', () => {
+            syncModal.classList.remove('open');
+        });
+
+        syncModal.addEventListener('click', (e) => {
+            if (e.target === syncModal) {
+                syncModal.classList.remove('open');
+            }
+        });
+
+        modalTabs.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-tab')) {
+                switchTab(e.target.dataset.tab);
+            }
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+            const activeTab = document.querySelector(`.modal-tab[data-tab="${tab}"]`);
+            if (activeTab) activeTab.classList.add('active');
+
+            if (tab === 'export') {
+                exportPanel.style.display = 'block';
+                importPanel.style.display = 'none';
+                updateExportPanel();
+            } else {
+                exportPanel.style.display = 'none';
+                importPanel.style.display = 'block';
+                importCodeInput.value = '';
+            }
+        }
+
+        function updateExportPanel() {
+            const code = tracker.getSyncCode();
+            syncCodeEl.textContent = code;
+
+            const dataString = tracker.exportDataString();
+            const url = window.location.origin + window.location.pathname + '#sync=' + dataString;
+
+            qrContainer.innerHTML = '';
+            qrCodeInstance = new QRCode(qrContainer, {
+                text: url,
+                width: 160,
+                height: 160,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        syncCodeEl.addEventListener('click', () => {
+            const code = tracker.getSyncCode();
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('✓ Код скопирован');
+            }).catch(() => {
+                showToast('Код: ' + code);
+            });
+        });
+
+        btnImport.addEventListener('click', () => {
+            const inputValue = importCodeInput.value.trim();
+            if (!inputValue) {
+                showToast('Введите код');
+                return;
+            }
+
+            try {
+                tracker.importDataString(inputValue);
+                showToast('✓ Данные загружены');
+                syncModal.classList.remove('open');
+            } catch (e) {
+                showToast('✗ Ошибка: ' + e.message);
+            }
+        });
+
+        function checkHashImport() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#sync=')) {
+                const encoded = hash.substring(6);
+                try {
+                    tracker.importDataString(encoded);
+                    showToast('✓ Данные импортированы');
+                    history.replaceState(null, '', window.location.pathname);
+                } catch (e) {
+                    console.warn('Не удалось импортировать из URL:', e.message);
+                }
+            }
+        }
+
+        tracker.updateUI();
+        checkHashImport();
+
+        setInterval(() => tracker.updateUI(), 60000);
+    </script>
+</body>
+</html>
